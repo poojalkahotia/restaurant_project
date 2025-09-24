@@ -1,0 +1,70 @@
+{% extends 'restapp/base.html' %}
+{% load static %}
+
+{% block title %}Manage Items{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="row">
+    <!-- Left: Form -->
+    <div class="col-md-6">
+      <h3 class="mb-3 text-primary">🍽 Manage Items</h3>
+
+      <form method="POST">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label for="id_item" class="form-label">Item:</label>
+          {{ form.item }}
+        </div>
+        <div class="mb-3">
+          <label for="id_rate" class="form-label">Rate:</label>
+          {{ form.rate }}
+        </div>
+
+        <div class="mt-2">
+          <button type="submit" class="btn btn-success" name="action" value="save">
+            <i class="fas fa-save me-1"></i> Save
+          </button>
+          <button type="submit" class="btn btn-danger" name="action" value="delete"
+                  onclick="return confirm('Are you sure you want to delete this item?');">
+            <i class="fas fa-trash me-1"></i> Delete
+          </button>
+          <a href="{% url 'home' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-1"></i> Exit
+          </a>
+        </div>
+      </form>
+    </div>
+
+    <!-- Right: Table -->
+    <div class="col-md-6">
+      <h5 class="text-success mb-2">📋 Item List</h5>
+      <table class="table table-bordered table-striped">
+        <thead class="table-light">
+          <tr>
+            <th>Item</th>
+            <th>Rate</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for i in items %}
+            <tr onclick="selectItem('{{ i.item }}', '{{ i.rate }}')" style="cursor: pointer;">
+              <td>{{ i.item }}</td>
+              <td>{{ i.rate }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="2" class="text-center text-muted">No items added yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  function selectItem(item, rate) {
+    document.querySelector('#id_item').value = item;
+    document.querySelector('#id_rate').value = rate;
+  }
+</script>
+{% endblock %}

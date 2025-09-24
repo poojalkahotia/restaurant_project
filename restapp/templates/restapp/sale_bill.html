@@ -1,0 +1,76 @@
+{% extends 'restapp/base.html' %}
+{% block content %}
+<div class="container mt-4" id="billArea">
+
+    <!-- ===== HEADER ===== -->
+    <div class="text-center border-bottom pb-2 mb-3">
+        <h2 class="mb-0">🍴 My Restaurant</h2>
+        <p class="mb-0">123, Main Road, Your City</p>
+        <p class="mb-0">Phone: +91 9876543210 | GST: 27ABCDE1234F1Z5</p>
+    </div>
+
+    <!-- ===== BILL INFO ===== -->
+    <div class="row">
+        <div class="col-md-6">
+            <p><b>Bill No:</b> {{ sale.billno }}</p>
+            <p><b>Date:</b> {{ sale.billdate }}</p>
+        </div>
+        <div class="col-md-6 text-right">
+            <p><b>Table No:</b> {{ sale.tableno }}</p>
+            <p><b>Waiter:</b> {{ sale.waiter.waiter }}</p>
+        </div>
+    </div>
+
+    <!-- ===== ITEMS TABLE ===== -->
+    <table class="table table-bordered mt-3">
+        <thead class="table-light">
+            <tr>
+                <th>Item</th>
+                <th class="text-right">Rate</th>
+                <th class="text-right">Qty</th>
+                <th class="text-right">Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for d in details %}
+            <tr>
+                <td>{{ d.item }}</td>
+                <td class="text-right">{{ d.rate }}</td>
+                <td class="text-right">{{ d.qty }}</td>
+                <td class="text-right">{{ d.itemamt }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- ===== SUMMARY ===== -->
+    <div class="row justify-content-end">
+        <div class="col-md-4">
+            <p><b>Bill Amount:</b> {{ sale.billamt }}</p>
+            <p><b>Discount:</b> {{ sale.discountamt }}</p>
+            <p><b>Adjustment:</b> {{ sale.adjustment }}</p>
+            <h5><b>Net Amount:</b> {{ sale.netamt }}</h5>
+        </div>
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    <div class="text-center mt-4 border-top pt-2">
+        <p>Thank you! Visit Again 🙏</p>
+    </div>
+
+    <div class="text-center mt-2">
+        <button class="btn btn-primary" onclick="printBill()">Print</button>
+        <a href="{% url 'home' %}" class="btn btn-secondary">Back</a>
+    </div>
+</div>
+
+<script>
+function printBill() {
+    var printContents = document.getElementById('billArea').innerHTML;
+    var originalContents = document.body.innerHTML;
+    document.body.innerHTML = printContents;
+    window.print();
+    document.body.innerHTML = originalContents;
+}
+</script>
+{% endblock %}

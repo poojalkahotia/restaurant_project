@@ -1,0 +1,56 @@
+{% extends 'restapp/base.html' %}
+{% block title %}KOT List{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <i class="fas fa-list me-1"></i> KOT List
+    <a href="{% url 'kot_create' %}" class="btn btn-success btn-icon float-end">
+      <i class="fas fa-plus"></i> Add KOT
+    </a>
+  </div>
+  <div class="card-body">
+    <table class="table table-hover">
+      <thead>
+        <tr>
+          <th>Entry No</th>
+          <th>Table No</th>
+          <th>Item</th>
+          <th>Qty</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for kot in kots %}
+        <tr>
+          <td>{{ kot.entry_no }}</td>
+          <td>{{ kot.table_no }}</td>
+          <td>{{ kot.item }}</td>
+          <td>{{ kot.qty }}</td>
+          <td>
+            <!-- Update Button -->
+            <a href="{% url 'kot_update' kot.pk %}" class="btn btn-sm btn-primary">
+              Update
+            </a>
+
+            <!-- ✅ Delete Button as POST + confirm -->
+            <form method="post" action="{% url 'kot_delete' kot.pk %}" style="display:inline;">
+              {% csrf_token %}
+              <button type="submit"
+                      class="btn btn-sm btn-danger"
+                      onclick="return confirm('Are you sure you want to delete this KOT?');">
+                Delete
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5" class="text-center">No KOTs found</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

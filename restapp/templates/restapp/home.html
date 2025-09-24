@@ -1,0 +1,26 @@
+{% extends 'restapp/base.html' %}
+{% load static %}
+
+{% block content %}
+<main class="main-content">
+    <div class="row home-row">
+        <!-- Image Section -->
+        <div class="col-md-6 home-image-col">
+            <img src="{% static 'restapp/images/background.webp' %}" alt="Restaurant Image" class="img-fluid">
+        </div>
+
+        <!-- Text Section -->
+        <div class="col-md-6 home-text-col">
+            <h4 class="display-4 mb-4">Welcome to the Restaurant Management System</h4>
+            <p class="lead">
+                Streamline your restaurant operations with our easy-to-use management system.  
+                Manage <strong>menu items</strong>, <strong>waiters</strong>, and  
+                <strong>KOTs (Kitchen Order Tickets)</strong> quickly and efficiently — all in one place.
+            </p>
+            <p class="mt-3">
+                Hello, <strong>{{ user.username }}</strong> 👋 — Use the navigation menu above to get started.
+            </p>
+        </div>
+    </div>
+</main>
+{% endblock %}

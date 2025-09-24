@@ -1,0 +1,128 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>{% block title %}Restaurant Management System{% endblock %}</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">    
+
+    <!-- Bootstrap 4 -->
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.6.3/css/all.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" type="text/css" href="{% static 'restapp/css/style.css' %}">
+</head>
+<body>
+<div class="wrapper d-flex flex-column min-vh-100">
+    
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg bg-dark navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <img src="{% static 'restapp/images/logo.jpeg' %}" alt="Restaurant Logo" width="50" height="50">
+                <span>Restaurant Management</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#collapsibleNavbar">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="collapsibleNavbar">
+                <ul class="navbar-nav ml-auto">
+                    {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="#"><i class="fas fa-user"></i> Welcome, {{ user.username }}</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'home' %}"><i class="fas fa-home"></i> Home</a>
+                        </li>
+
+                        <!-- Master Menu -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#">Master</a>
+                            <div class="dropdown-menu">
+                                <a class="dropdown-item" href="{% url 'item' %}"><i class="fas fa-list me-2"></i> Items</a>
+                                <a class="dropdown-item" href="{% url 'waiter' %}"><i class="fas fa-user-tie me-2"></i> Waiters</a>
+                            </div>
+                        </li>
+
+                        <!-- KOT Menu -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#">KOT</a>
+                            <div class="dropdown-menu">
+                                <a class="dropdown-item" href="{% url 'kot_create' %}"><i class="fas fa-plus-square me-2"></i> Create KOT</a>
+                                <a class="dropdown-item" href="{% url 'kot_list' %}"><i class="fas fa-receipt me-2"></i> KOT List</a>
+                                <a class="dropdown-item" href="{% url 'sale_form' %}"><i class="fas fa-receipt me-2"></i> Sale</a>
+                            </div>
+                        </li>
+
+                        <!-- ✅ Report Menu -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#">Report</a>
+                            <div class="dropdown-menu">
+                                <a class="dropdown-item" href="{% url 'sale_report' %}">
+                                    <i class="fas fa-chart-line me-2"></i> Sale Report
+                                </a>
+                            </div>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </a>
+                        </li>
+                        <form id="logout-form" method="post" action="{% url 'logout' %}" style="display: none;">
+                            {% csrf_token %}
+                        </form>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'login' %}"><i class="fas fa-sign-in-alt"></i> Login</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-fill main-content">   <!-- yahan class add kiya -->
+        <div class="container">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert {% if message.tags %}alert-{{ message.tags }}{% else %}alert-info{% endif %} alert-dismissible fade show mt-3" role="alert">
+                        {{ message }}
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="footer py-2 bg-dark mt-auto">
+        <div class="container text-center">
+            <span class="text-light">&copy; 2025 Restaurant Management. All rights reserved.</span>
+        </div>
+    </footer>
+</div>
+
+<!-- Scripts -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
+
+<!-- Auto-hide alerts -->
+<script>
+    setTimeout(function() {
+        $(".alert").alert('close');
+    }, 3000);
+</script>
+</body>
+</html>

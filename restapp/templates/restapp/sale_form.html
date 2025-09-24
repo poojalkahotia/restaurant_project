@@ -1,0 +1,207 @@
+{% extends 'restapp/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container">
+    <h2 class="text-center mb-4">{% if sale %}Update Sale{% else %}New Sale{% endif %}</h2>
+
+    <form method="POST" action="{% url 'save_sale' %}">
+        {% csrf_token %}
+        <input type="hidden" name="items_json" id="itemsJson" value="{{ sale_items_json }}">
+
+        <!-- Bill No & Date -->
+        <div class="row">
+            <div class="col-md-6">
+                <label class="form-label">Bill No:</label>
+                <input type="number" class="form-control" name="billno" value="{{ sale.billno|default:next_billno }}" readonly>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Bill Date:</label>
+                <!-- ✅ Use ModelForm field to ensure today date shows on new sale -->
+                {{ form.billdate }}
+            </div>
+        </div>
+
+        <!-- Party & Table -->
+        <div class="row mt-3">
+            <div class="col-md-6">
+                <label class="form-label">Party:</label>
+                <input type="text" class="form-control" name="party" value="{{ sale.party|default:'' }}">
+            </div>
+            <div class="col-md-6 d-flex align-items-end">
+                <input type="number" class="form-control me-2" name="tableno" id="tableno" value="{{ sale.tableno|default:'' }}" required>
+                <!-- ✅ Show button to fetch aggregated KOT items for selected table -->
+                <button type="button" class="btn btn-info" id="showTableItemsBtn">Show</button>
+            </div>
+        </div>
+
+        <!-- Waiter -->
+        <div class="row mt-3">
+            <div class="col-md-6">
+                <label class="form-label">Waiter:</label>
+                <select name="waiter" class="form-control">
+                    <option value="">Select Waiter</option>
+                    {% for w in waiters %}
+                        <option value="{{ w.waiter }}" {% if sale and sale.waiter.waiter == w.waiter %}selected{% endif %}>
+                            {{ w.waiter }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <!-- Item Entry -->
+        <h3 class="mt-4">Add Items</h3>
+        <div class="row align-items-end mb-3">
+            <div class="col-md-4">
+                <label class="form-label">Item:</label>
+                <select id="itemname" class="form-control">
+                    <option value="">Select Item</option>
+                    {% for item in items %}
+                        <option value="{{ item.item }}" data-rate="{{ item.rate }}">
+                            {{ item.item }} (₹{{ item.rate }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Rate:</label>
+                <input type="number" id="itemrate" class="form-control">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Qty:</label>
+                <input type="number" id="itemqty" class="form-control">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Amount:</label>
+                <input type="number" id="itemamt" class="form-control" readonly>
+            </div>
+            <div class="col-md-2">
+                <button type="button" id="addItemBtn" class="btn btn-success w-100 mt-4">Add Item</button>
+            </div>
+        </div>
+
+        <!-- Items Table -->
+        <table class="table table-bordered">
+            <thead class="table-light">
+                <tr>
+                    <th>Item</th>
+                    <th>Rate</th>
+                    <th>Qty</th>
+                    <th>Amount</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="addedItemsTableBody"></tbody>
+        </table>
+
+        <!-- Summary -->
+        <div class="row mt-3">
+            <div class="col-md-6">
+                <label class="form-label">Discount %:</label>
+                <input type="number" name="discountper" id="discountper" class="form-control" value="{{ sale.discountper|default:0 }}">
+                <label class="form-label mt-2">Discount Amt:</label>
+                <input type="number" name="discountamt" id="discountamt" class="form-control" readonly value="{{ sale.discountamt|default:0 }}">
+                <label class="form-label mt-2">Remark:</label>
+                <input type="text" name="remark" class="form-control" value="{{ sale.remark|default:'' }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Bill Amount:</label>
+                <input type="number" name="billamt" id="billamt" class="form-control" readonly value="{{ sale.billamt|default:0 }}">
+                <label class="form-label mt-2">Adjustment:</label>
+                <input type="number" name="adjustment" id="adjustment" class="form-control" value="{{ sale.adjustment|default:0 }}">
+                <label class="form-label mt-2">Net Amount:</label>
+                <input type="number" name="netamt" id="netamt" class="form-control" readonly value="{{ sale.netamt|default:0 }}">
+            </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="text-center mt-4">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a href="{% url 'home' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+let itemsArray = JSON.parse(document.getElementById('itemsJson').value || '[]');
+
+// Calculate amount for manual item entry
+function calculateAmount() {
+    const rate = parseFloat(document.getElementById('itemrate').value) || 0;
+    const qty = parseFloat(document.getElementById('itemqty').value) || 0;
+    document.getElementById('itemamt').value = (rate * qty).toFixed(2);
+}
+
+// Auto-fill rate on item select
+document.getElementById('itemname').addEventListener('change', function(){
+    const selected = this.options[this.selectedIndex];
+    document.getElementById('itemrate').value = selected.dataset.rate || 0;
+    calculateAmount();
+});
+
+document.getElementById('itemqty').addEventListener('input', calculateAmount);
+document.getElementById('itemrate').addEventListener('input', calculateAmount);
+
+// Add item manually
+document.getElementById('addItemBtn').addEventListener('click', function(){
+    const item = document.getElementById('itemname').value;
+    const rate = parseFloat(document.getElementById('itemrate').value) || 0;
+    const qty = parseFloat(document.getElementById('itemqty').value) || 0;
+    const amt = rate * qty;
+    if(!item || qty <= 0) { alert("Enter valid item"); return; }
+    itemsArray.push({name:item, rate:rate, qty:qty, amt:amt});
+    updateUI();
+});
+
+// ✅ Show button fetch KOT aggregated items for selected table
+document.getElementById('showTableItemsBtn').addEventListener('click', function() {
+    const table_no = document.getElementById('tableno').value;
+    if(!table_no) { alert("Enter Table No"); return; }
+
+    fetch(`/get_table_items/?table_no=${table_no}`)
+        .then(response => response.json())
+        .then(data => {
+            if(data.error){ alert(data.error); return; }
+            // ✅ Replace current itemsArray with aggregated KOT items for selected table
+            itemsArray = data.items;
+            updateUI();
+        })
+        .catch(err => console.error(err));
+});
+
+// Update UI table and totals
+function updateUI(){
+    const tbody = document.getElementById('addedItemsTableBody');
+    tbody.innerHTML = "";
+    let total = 0;
+    itemsArray.forEach((it, i)=>{
+        total += it.amt;
+        tbody.innerHTML += `<tr>
+            <td>${it.name}</td><td>${it.rate}</td><td>${it.qty}</td><td>${it.amt.toFixed(2)}</td>
+            <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteItem(${i})">X</button></td>
+        </tr>`;
+    });
+    document.getElementById('itemsJson').value = JSON.stringify(itemsArray);
+    document.getElementById('billamt').value = total.toFixed(2);
+    updateNet();
+}
+
+// Delete item from table
+function deleteItem(i){ itemsArray.splice(i,1); updateUI(); }
+
+// Calculate net amount after discount and adjustment
+function updateNet(){
+    let billamt = parseFloat(document.getElementById('billamt').value)||0;
+    let per = parseFloat(document.getElementById('discountper').value)||0;
+    let adj = parseFloat(document.getElementById('adjustment').value)||0;
+    let discamt = billamt * per/100;
+    document.getElementById('discountamt').value = discamt.toFixed(2);
+    let net = billamt - discamt - adj;
+    document.getElementById('netamt').value = net.toFixed(2);
+}
+
+document.getElementById('discountper').addEventListener('input', updateNet);
+document.getElementById('adjustment').addEventListener('input', updateNet);
+</script>
+{% endblock %}

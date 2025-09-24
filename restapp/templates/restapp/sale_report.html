@@ -1,0 +1,94 @@
+{% extends 'restapp/base.html' %}
+{% block title %}Sale Report{% endblock %}
+
+{% block content %}
+<div class="card mt-3">
+  <div class="card-header">
+    <i class="fas fa-chart-line"></i> Sale Report
+  </div>
+  <div class="card-body">
+
+    <!-- Filter Form -->
+    <form method="get" class="row mb-3">
+      <div class="col-md-3">
+        <label>Start Date</label>
+        <input type="date" name="start_date" class="form-control" value="{{ start_date }}">
+      </div>
+      <div class="col-md-3">
+        <label>End Date</label>
+        <input type="date" name="end_date" class="form-control" value="{{ end_date }}">
+      </div>
+      <div class="col-md-3">
+        <label>Waiter</label>
+        <select name="waiter" class="form-control">
+          <option value="all">All</option>
+          {% for w in waiters %}
+            <option value="{{ w.pk }}" {% if selected_waiter == w.pk|stringformat:"s" %}selected{% endif %}>
+              {{ w.waiter }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label>Report Type</label>
+        <select name="report_type" class="form-control">
+          <option value="date" {% if report_type == "date" %}selected{% endif %}>Date Wise</option>
+          <option value="waiter" {% if report_type == "waiter" %}selected{% endif %}>Date + Waiter Wise</option>
+        </select>
+      </div>
+      <div class="col-md-12 mt-2">
+        <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Filter</button>
+      </div>
+    </form>
+
+    <!-- Report Table -->
+    {% for group in report_data %}
+      <h5 class="mt-3">{{ group.group }}</h5>
+      <table class="table table-bordered table-striped">
+        <thead class="thead-dark">
+          <tr>
+            <th>Bill No</th>
+            <th>Bill Date</th>
+            <th>Waiter</th>
+            <th class="text-right">Bill Amt</th>
+            <th class="text-right">Discount Amt</th>
+            <th class="text-right">Adjustment</th>
+            <th class="text-right">Net Amt</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in group.items %}
+          <tr>
+            <td>{{ s.billno }}</td>
+            <td>{{ s.billdate }}</td>
+            <td>
+              {% if s.waiter %}
+                {{ s.waiter.waiter }}
+              {% else %}
+                -
+              {% endif %}
+            </td>
+            <td class="text-right">{{ s.billamt }}</td>
+            <td class="text-right">{{ s.discountamt }}</td>
+            <td class="text-right">{{ s.adjustment }}</td>
+            <td class="text-right">{{ s.netamt }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot class="table-secondary font-weight-bold">
+          <tr>
+            <td colspan="3" class="text-right">Group Totals:</td>
+            <td class="text-right">{{ group.totals.total_billamt }}</td>
+            <td class="text-right">{{ group.totals.total_discount }}</td>
+            <td class="text-right">{{ group.totals.total_adjustment }}</td>
+            <td class="text-right">{{ group.totals.total_netamt }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    {% empty %}
+      <p class="text-center">No sales found</p>
+    {% endfor %}
+
+  </div>
+</div>
+{% endblock %}
