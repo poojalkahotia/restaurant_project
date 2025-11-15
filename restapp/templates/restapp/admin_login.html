@@ -1,0 +1,44 @@
+{% extends "restapp/base.html" %}
+{% load static %}
+{% block content %}
+
+<div class="auth-bg">
+
+    <div class="admin-login-wrapper">
+
+        <div class="col-11 col-sm-8 col-md-5 col-lg-4">
+
+            <div class="card auth-card p-4">
+
+                <h4 class="auth-title">Admin Login</h4>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <div class="form-group">
+                        {{ form.password.label_tag }}
+                        {{ form.password }}
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <button name="action" value="login" class="btn btn-primary">
+                            Login
+                        </button>
+
+                         <!-- make it a link so browser navigates to the change-password page -->
+                        <a href="{% url 'admin_change_password' %}" class="btn btn-warning">Change password</a>
+
+                        <button name="action" value="exit" class="btn btn-secondary">
+                            Exit
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

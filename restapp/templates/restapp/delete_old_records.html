@@ -1,0 +1,99 @@
+{% extends "restapp/base.html" %}
+{% load static %}
+{% block content %}
+
+<div class="auth-bg">
+
+    <div class="admin-login-wrapper">
+
+        <div class="col-11 col-sm-8 col-md-5 col-lg-4">
+
+            <div class="card auth-card p-4">
+
+                <h4 class="auth-title">Delete Old Records</h4>
+
+                <p class="text-muted small text-center mb-3">
+                    Enter a number N — all records with Bill No 1 to N will be deleted.
+                </p>
+
+                <form method="post" id="deleteForm" novalidate>
+                    {% csrf_token %}
+
+                    <div class="form-group">
+                        {{ form.upto_id.label_tag }}
+                        {{ form.upto_id }}
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <button type="button" id="confirmDeleteBtn" class="btn btn-warning text-dark">
+                            Delete
+                        </button>
+
+                        <button name="action" value="exit" class="btn btn-secondary">
+                            Exit
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal fade" id="confirmModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+
+            <div class="modal-header" style="background:#0b3d91;color:#fff;">
+                <h5 class="modal-title">Confirm Deletion</h5>
+                <button type="button" class="close text-white" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <p>
+                    Are you sure you want to permanently delete all records with Bill No
+                    <strong>1 to <span id="confirmNum"></span></strong>?<br>
+                    This action cannot be undone.
+                </p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                    Cancel
+                </button>
+
+                <button id="doDelete" type="button" class="btn btn-warning text-dark">
+                    Yes, delete
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('confirmDeleteBtn').addEventListener('click', function(){
+    const val = document.querySelector('#id_upto_id').value;
+    if(!val || parseInt(val) < 1){
+        alert('Please enter a valid number.');
+        return;
+    }
+    document.getElementById('confirmNum').textContent = val;
+    $('#confirmModal').modal('show');
+});
+
+document.getElementById('doDelete').addEventListener('click', function(){
+    const form = document.getElementById('deleteForm');
+    let input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = 'action';
+    input.value = 'delete';
+    form.appendChild(input);
+    form.submit();
+});
+</script>
+
+{% endblock %}

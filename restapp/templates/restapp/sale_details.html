@@ -1,0 +1,121 @@
+{# File: brokerapp/templates/restapp/sale_details.html #}
+{% extends 'restapp/base.html' %}
+{% load static %}
+{% block content %}
+<div class="container my-4">
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h5 class="card-title">Sale Details (Item lines)</h5>
+
+      <!-- filter form + PDF button -->
+      <form class="form-inline mb-3" id="filterForm" method="get">
+        <div class="form-group mr-2">
+          <input type="date" class="form-control" name="start_date" id="start_date" value="{{ start_date }}">
+        </div>
+        <div class="form-group mr-2">
+          <input type="date" class="form-control" name="end_date" id="end_date" value="{{ end_date }}">
+        </div>
+
+        <!-- Show button -->
+        <button type="submit" class="btn" style="background:#0b3d91; color:#fff; margin-right:8px;">Show</button>
+
+        <!-- PDF button (opens PDF in new tab) -->
+        <button type="button" id="pdfBtn" class="btn" style="background:#f5a623; color:#000;">
+          <i class="fas fa-file-pdf mr-1"></i> PDF
+        </button>
+      </form>
+
+      <div class="table-responsive">
+        {# We will render grouped_items: a list of { item, lines, total_qty } #}
+        {% if grouped_items %}
+          {% for g in grouped_items %}
+            <table class="table table-sm table-bordered mb-1">
+              <thead class="thead-light">
+                <tr>
+                  <th style="width:10%">Bill No</th>
+                  <th style="width:15%">Date</th>
+                  <th style="width:10%">Time</th>
+                  <th style="width:10%">Table No</th>
+                  <th>Item</th>
+                  <th style="width:8%" class="text-right">Qty</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for r in g.lines %}
+                  <tr>
+                    <td>{{ r.billno }}</td>
+                    <td>{{ r.date }}</td>
+                    <td>{{ r.time }}</td>
+                    <td>{{ r.tableno }}</td>
+                    <td>{{ r.item }}</td>
+                    <td class="text-right">{{ r.qty }}</td>
+                  </tr>
+                {% endfor %}
+                <!-- subtotal row for this item -->
+                <tr class="table-secondary">
+                  <td colspan="5" class="text-right"><strong>Total {{ g.item }}</strong></td>
+                  <td class="text-right"><strong>{{ g.total_qty }}</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          {% endfor %}
+
+          <!-- Grand total -->
+          <div class="mt-2 text-right">
+            <h5>Grand Total Qty: <strong>{{ grand_total }}</strong></h5>
+          </div>
+
+        {% else %}
+          <table class="table table-sm table-bordered">
+            <thead class="thead-light">
+              <tr>
+                <th>Bill No</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Table No</th>
+                <th>Item</th>
+                <th class="text-right">Qty</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="6" class="text-center text-muted">No records found for selected dates.</td></tr>
+            </tbody>
+          </table>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const pdfBtn = document.getElementById('pdfBtn');
+  const startInput = document.getElementById('start_date');
+  const endInput = document.getElementById('end_date');
+
+  // PDF endpoint (change to namespaced url if needed)
+  const pdfBaseUrl = "{% url 'sale_details_pdf' %}";
+
+  function openPdf() {
+    const s = startInput.value || '';
+    const e = endInput.value || '';
+    const params = new URLSearchParams();
+    if (s) params.set('start_date', s);
+    if (e) params.set('end_date', e);
+    const url = pdfBaseUrl + (params.toString() ? ('?' + params.toString()) : '');
+    window.open(url, '_blank');
+  }
+
+  pdfBtn.addEventListener('click', openPdf);
+
+  // Allow Ctrl/Cmd+Enter to open PDF quickly
+  document.getElementById('filterForm').addEventListener('keydown', function(ev){
+    if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') {
+      ev.preventDefault();
+      openPdf();
+    }
+  });
+})();
+</script>
+{% endblock %}

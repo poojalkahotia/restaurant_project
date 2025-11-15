@@ -1,1 +1,2 @@
-echo "web: gunicorn restaurant.wsgi --log-file -" > Procfile
+web: gunicorn broker_project.wsgi --log-file -
+

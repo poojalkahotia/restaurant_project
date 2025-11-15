@@ -8,9 +8,9 @@ class ItemForm(forms.ModelForm):
         fields = ['item', 'rate']
         widgets = {
             'item': forms.TextInput(attrs={'class': 'form-control'}),
-            'rate': forms.NumberInput(attrs={'class': 'form-control'}),
+            'rate': forms.NumberInput(attrs={'class': 'form-control no-spinner'}),
         }
-
+    
 class WaiterForm(forms.ModelForm):
     class Meta:
         model = HeadWaiter
@@ -70,3 +70,52 @@ class SaleDetailsForm(forms.ModelForm):
             'itemamt': forms.NumberInput(attrs={'class': 'form-control', 'readonly': 'readonly'}),
         }
       
+class AdminLoginForm(forms.Form):
+    password = forms.CharField(
+        label="Password",
+        max_length=128,
+        widget=forms.PasswordInput(
+            attrs={
+                "class": "form-control",
+                "placeholder": "Enter Admin Password"
+            }
+        ),
+    )
+
+class AdminChangePasswordForm(forms.Form):
+    old_password = forms.CharField(
+        label="Old Password",
+        widget=forms.PasswordInput(attrs={"class": "form-control", "placeholder": "Enter old password"}),
+        required=True,
+    )
+    new_password = forms.CharField(
+        label="New Password",
+        widget=forms.PasswordInput(attrs={"class": "form-control", "placeholder": "Enter new password"}),
+        required=True,
+        min_length=6,
+    )
+    confirm_password = forms.CharField(
+        label="Confirm New Password",
+        widget=forms.PasswordInput(attrs={"class": "form-control", "placeholder": "Confirm new password"}),
+        required=True,
+    )
+
+    def clean(self):
+        cleaned = super().clean()
+        np = cleaned.get("new_password")
+        cp = cleaned.get("confirm_password")
+        if np and cp and np != cp:
+            raise forms.ValidationError("New passwords do not match.")
+        return cleaned
+    
+class DeleteOldRecordsForm(forms.Form):
+    upto_id = forms.IntegerField(
+        label="Delete up to ID",
+        min_value=1,
+        widget=forms.NumberInput(
+            attrs={
+                "class": "form-control",
+                "placeholder": "Enter number e.g. 30"
+            }
+        ),
+    )

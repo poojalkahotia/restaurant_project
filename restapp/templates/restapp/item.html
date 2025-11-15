@@ -10,7 +10,7 @@
     <div class="col-md-6">
       <h3 class="mb-3 text-primary">🍽 Manage Items</h3>
 
-      <form method="POST">
+      <form method="POST" id="itemForm">
         {% csrf_token %}
         <div class="mb-3">
           <label for="id_item" class="form-label">Item:</label>
@@ -21,18 +21,22 @@
           {{ form.rate }}
         </div>
 
-        <div class="mt-2">
+        <!-- Option A: grouped buttons with gaps -->
+        <div class="mt-2 d-flex align-items-center gap-2">
           <button type="submit" class="btn btn-success" name="action" value="save">
             <i class="fas fa-save me-1"></i> Save
           </button>
+
           <button type="submit" class="btn btn-danger" name="action" value="delete"
                   onclick="return confirm('Are you sure you want to delete this item?');">
             <i class="fas fa-trash me-1"></i> Delete
           </button>
-          <a href="{% url 'home' %}" class="btn btn-secondary">
+
+          <a href="{% url 'home' %}" class="btn btn-secondary ms-3">
             <i class="fas fa-arrow-left me-1"></i> Exit
           </a>
         </div>
+
       </form>
     </div>
 
@@ -48,7 +52,7 @@
         </thead>
         <tbody>
           {% for i in items %}
-            <tr onclick="selectItem('{{ i.item }}', '{{ i.rate }}')" style="cursor: pointer;">
+            <tr onclick="selectItem('{{ i.item|escapejs }}', '{{ i.rate }}')" style="cursor: pointer;">
               <td>{{ i.item }}</td>
               <td>{{ i.rate }}</td>
             </tr>
@@ -62,9 +66,28 @@
 </div>
 
 <script>
+  // When user clicks an item in list, fill both fields.
+  // Do NOT set readonly — user can change item name to create new, or keep same to update rate.
   function selectItem(item, rate) {
-    document.querySelector('#id_item').value = item;
-    document.querySelector('#id_rate').value = rate;
+    const itemInput = document.querySelector('#id_item');
+    const rateInput = document.querySelector('#id_rate');
+
+    if (!itemInput || !rateInput) return;
+
+    itemInput.value = item;
+    rateInput.value = rate;
+
+    // focus rate for quicker editing
+    rateInput.focus();
   }
+
+  // Defensive: ensure on page load inputs are editable
+  (function initEditable() {
+    const itemInput = document.querySelector('#id_item');
+    if (itemInput) {
+      itemInput.removeAttribute('readonly');
+      itemInput.classList.remove('readonly-shade');
+    }
+  })();
 </script>
 {% endblock %}

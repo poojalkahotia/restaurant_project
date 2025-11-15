@@ -18,7 +18,15 @@ urlpatterns = [
     path("sale/bill/<int:billno>/", views.sale_bill, name="sale_bill"),
     path('get_table_items/', views.get_table_items, name='get_table_items'),
     path("sale-report/", views.sale_report, name="sale_report"),
-
+    path('reports/sales/summary/', views.sale_summary, name='sale_summary'),
+    path('reports/sales/summary/pdf/', views.sale_summary_pdf, name='sale_summary_pdf'),
+    path('reports/sales/details/', views.sale_details_report, name='sale_details'),
+    path('reports/sales/details/pdf/', views.sale_details_pdf, name='sale_details_pdf'),
+    
+    path('utility/admin-login/', views.admin_login, name='admin_login'),
+    path("utility/change-password/", views.admin_change_password_view, name="admin_change_password"),
+    path('utility/delete-old-records/', views.delete_old_records, name='delete_old_records'),
+    
     path('login/', views.login_view, name='login'),
     path('logout/', views.logout_view, name='logout'),
 ]

@@ -1,5 +1,5 @@
 from django.db import models
-
+from django.contrib.auth.hashers import make_password, check_password
 # Create your models here.
 class HeadItem(models.Model):
     item = models.CharField(max_length=100, primary_key=True)
@@ -36,6 +36,7 @@ class KOT(models.Model):
 class SaleMaster(models.Model):
     billno = models.IntegerField(primary_key=True)   # BillNo as PK
     billdate = models.DateField()
+    billtime = models.TimeField(null=True, blank=True)
     party = models.CharField(max_length=255, blank=True, null=True)
     tableno = models.IntegerField()
     waiter = models.ForeignKey(HeadWaiter, on_delete=models.SET_NULL, null=True)
@@ -60,4 +61,21 @@ class SaleDetails(models.Model):
 
     def __str__(self):
         return f"{self.item} ({self.qty})"
+
+class AdminAccess(models.Model):
+    """Store single admin password (hashed). Create one row via admin or shell."""
+    password_hash = models.CharField(max_length=255, help_text="Hashed admin password")
+
+    def set_password(self, raw_password):
+        self.password_hash = make_password(raw_password)
+
+    def check_password(self, raw_password):
+        return check_password(raw_password, self.password_hash)
+
+    def __str__(self):
+        return "Admin access"
+
+    class Meta:
+        verbose_name = "Admin access"
+        verbose_name_plural = "Admin access"
     

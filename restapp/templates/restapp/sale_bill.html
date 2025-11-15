@@ -14,10 +14,17 @@
         <div class="col-md-6">
             <p><b>Bill No:</b> {{ sale.billno }}</p>
             <p><b>Date:</b> {{ sale.billdate }}</p>
+            <p><b>Time:</b>
+                {% if sale.billtime %}
+                    {{ sale.billtime|time:"H:i" }}
+                {% else %}
+                    --
+                {% endif %}
+            </p>
         </div>
         <div class="col-md-6 text-right">
             <p><b>Table No:</b> {{ sale.tableno }}</p>
-            <p><b>Waiter:</b> {{ sale.waiter.waiter }}</p>
+            <p><b>Waiter:</b> {% if sale.waiter %}{{ sale.waiter.waiter }}{% else %}--{% endif %}</p>
         </div>
     </div>
 
@@ -71,6 +78,8 @@ function printBill() {
     document.body.innerHTML = printContents;
     window.print();
     document.body.innerHTML = originalContents;
+    // reload to re-bind JS (preserve SPA unexpected issues)
+    location.reload();
 }
 </script>
 {% endblock %}
