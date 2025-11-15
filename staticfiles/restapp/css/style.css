@@ -1,0 +1,154 @@
+/* =======================
+   Global Styles
+======================= */
+body {
+    font-family: 'Roboto', sans-serif;
+    background-color: #f8f9fa;
+    margin: 0;
+    padding: 0;
+    color: #333;
+
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* Navbar */
+.navbar {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 1000;
+    height: 56px;
+    background-color: #343a40; /* Dark navbar */
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+.navbar-brand {
+    display: flex;
+    align-items: center;
+    font-weight: 500;
+    font-size: 1.5rem;
+    color: #fff !important;
+}
+.navbar-brand img {
+    border-radius: 50%;
+    margin-right: 8px;
+}
+.navbar-brand span {
+    font-weight: bold;
+    font-size: 1.2rem;
+    color: yellow; /* hotel-style branding */
+}
+.nav-link {
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.75) !important;
+    transition: color 0.3s ease;
+}
+.nav-link:hover {
+    color: yellow !important;
+    background-color: rgb(226, 155, 14);
+    border-radius: 10px;
+}
+.navbar .nav-link.active {
+    font-weight: 600;
+    color: #0d6efd !important;
+    border-bottom: 2px solid #0d6efd;
+}
+.dropdown-menu {
+    border: none;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+.dropdown-item {
+    transition: background-color 0.3s ease;
+}
+.dropdown-item:hover {
+    background-color: #f8f9fa;
+    color: #007bff;
+}
+
+
+/* Page Content under navbar */
+.main-content {
+    padding-top: 70px;   /* hamesha navbar se neeche space */
+    flex: 1;
+    width: 100%;
+    padding-bottom: 20px; /* footer se gap */
+}
+
+
+/* Cards */
+.card {
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+.card-header {
+    font-weight: 500;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.card-body {
+    padding: 20px;
+}
+.mydivstyle:hover {
+    box-shadow: 0 0 20px 0 rgba(0,0,0,0.3);
+    transform: translateY(-20px);
+}
+
+/* Tables */
+.table {
+    border-radius: 10px;
+    overflow: hidden;
+}
+.table thead {
+    background-color: #f1f3f4;
+}
+.table-hover tbody tr:hover {
+    background-color: #f9fafb;
+    transition: background-color 0.2s;
+}
+
+/* Buttons */
+.btn-icon i {
+    margin-right: 5px;
+}
+.btn {
+    border-radius: 8px;
+    padding: 6px 14px;
+    transition: background-color 0.2s, transform 0.1s;
+}
+.btn:hover {
+    transform: translateY(-1px);
+}
+.btn-success {
+    background-color: #198754;
+    border: none;
+}
+.btn-danger {
+    background-color: #dc3545;
+    border: none;
+}
+.btn-secondary {
+    background-color: #6c757d;
+    border: none;
+}
+
+/* Alerts */
+.alert {
+    border-radius: 10px;
+    padding: 10px 16px;
+    margin-bottom: 15px;
+}
+
+/* Footer */
+.footer {
+    background-color: #343a40;
+    color: #fff;
+    margin-top: auto;
+    padding: 1rem 0;
+    text-align: center;
+    font-size: 0.9rem;
+    box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.1);
+}

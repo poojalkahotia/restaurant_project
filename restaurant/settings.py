@@ -1,15 +1,20 @@
 from pathlib import Path
 import os
-import dj_database_url  # ✅ Render/Postgres ke liye
+import dj_database_url
+from dotenv import load_dotenv
+
+# Load .env from project root (C:\restaurant_project\.env)
+load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Secret Key & Debug
-SECRET_KEY = os.environ.get("SECRET_KEY", "unsafe-secret-key")  
-DEBUG = os.environ.get("DEBUG", "False") == "True"
+SECRET_KEY = os.environ.get("SECRET_KEY", "unsafe-secret-key")
+# Default DEBUG True for local development; set DEBUG=False in production env
+DEBUG = os.environ.get("DEBUG", "True") == "True"
 
 # Hosts
-ALLOWED_HOSTS = ["*"]  # ✅ Render domain auto-allow
+ALLOWED_HOSTS = ["*"]  # change to specific hosts in production
 
 # Installed Apps
 INSTALLED_APPS = [
@@ -26,7 +31,7 @@ INSTALLED_APPS = [
 # Middleware
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware',  # ✅ Static files on Render
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -54,10 +59,26 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'restaurant.wsgi.application'
 
-# Database - Render ke DATABASE_URL env var se connect karega
+# -------------------------
+# DATABASE (Render / Local)
+# -------------------------
+# Use DATABASE_URL from environment (Render provides this).
+# For local development create a .env file with DATABASE_URL set to your local postgres.
+#
+# Example local .env value:
+# DATABASE_URL=postgres://postgres:YOUR_PASSWORD@localhost:5432/restaurant_db
+#
+DATABASE_URL = os.environ.get("DATABASE_URL")
+
+if not DATABASE_URL:
+    # fallback default for convenience (edit password if needed)
+    DATABASE_URL = "postgres://postgres:keshav1604@localhost:5432/restaurant_db"
+
 DATABASES = {
-    'default': dj_database_url.config(
-        default=os.environ.get("DATABASE_URL")  # ✅ Render DB
+    "default": dj_database_url.parse(
+        DATABASE_URL,
+        conn_max_age=600,
+        ssl_require=False  # set True on production if required by host
     )
 }
 
@@ -79,7 +100,7 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [os.path.join(BASE_DIR, "static")]
 STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
-STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"  # ✅
+STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 
 # Media files
 MEDIA_URL = '/media/'

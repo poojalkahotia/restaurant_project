@@ -1,0 +1,103 @@
+{% extends 'restapp/base.html' %}
+{% load static %}
+{% block content %}
+<div class="container my-4">
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h5 class="card-title">Sale Summary</h5>
+
+      <!-- filter form + PDF button -->
+      <form class="form-inline mb-3" id="summaryFilterForm" method="get">
+        <div class="form-group mr-2">
+          <input type="date" class="form-control" name="start_date" id="summary_start_date" value="{{ start_date }}">
+        </div>
+        <div class="form-group mr-2">
+          <input type="date" class="form-control" name="end_date" id="summary_end_date" value="{{ end_date }}">
+        </div>
+
+        <!-- Show button -->
+        <button type="submit" class="btn" style="background:#0b3d91; color:#fff; margin-right:8px;">Show</button>
+
+        <!-- PDF button -->
+        <button type="button" id="summaryPdfBtn" class="btn" style="background:#f5a623; color:#000;">
+          <i class="fas fa-file-pdf mr-1"></i> PDF
+        </button>
+      </form>
+
+      <div class="table-responsive">
+        <table class="table table-hover table-sm">
+          <thead class="thead-light">
+            <tr>
+              <th>Bill No</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Table No</th>
+              <th>Waiter</th>
+              <th class="text-right">Amt</th>
+              <th></th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% if rows %}
+              {% for r in rows %}
+                <tr>
+                  <td>{{ r.billno }}</td>
+                  <td>{{ r.date }}</td>
+                  <td>{{ r.time }}</td>
+                  <td>{{ r.tableno }}</td>
+                  <td>{{ r.waiter }}</td>
+                  <td class="text-right">{{ r.amt }}</td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="7" class="text-center text-muted">No records found for selected dates.</td></tr>
+            {% endif %}
+          </tbody>
+
+          <tfoot>
+            <tr class="table-info">
+              <td colspan="5" class="text-right"><strong>Grand Total</strong></td>
+              <td class="text-right"><strong>₹ {{ grand_total }}</strong></td>
+              <td></td>
+            </tr>
+          </tfoot>
+
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const pdfBtn = document.getElementById('summaryPdfBtn');
+  const startInput = document.getElementById('summary_start_date');
+  const endInput = document.getElementById('summary_end_date');
+
+  // PDF endpoint name (change if your URL name differs)
+  const pdfBaseUrl = "{% url 'sale_summary_pdf' %}";
+
+  function openPdf() {
+    const s = startInput.value || '';
+    const e = endInput.value || '';
+    const params = new URLSearchParams();
+    if (s) params.set('start_date', s);
+    if (e) params.set('end_date', e);
+    const url = pdfBaseUrl + (params.toString() ? ('?' + params.toString()) : '');
+    window.open(url, '_blank');
+  }
+
+  pdfBtn.addEventListener('click', openPdf);
+
+  // Optional: Ctrl/Cmd+Enter -> open PDF
+  document.getElementById('summaryFilterForm').addEventListener('keydown', function(ev){
+    if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') {
+      ev.preventDefault();
+      openPdf();
+    }
+  });
+})();
+</script>
+{% endblock %}

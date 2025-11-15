@@ -20,6 +20,14 @@
                 <!-- ✅ Use ModelForm field to ensure today date shows on new sale -->
                 {{ form.billdate }}
             </div>
+            <div class="col-md-4">
+                <label class="form-label">Bill Time:</label>
+                <input type="time" class="form-control" name="billtime"
+                    value="{% if sale and sale.billtime %}{{ sale.billtime|stringformat:"s"|slice:":5" }}{% else %}{% now "H:i" %}{% endif %}">
+                <!-- Explanation:
+                    - Existing sale.billtime shown as HH:MM (slice first 5 chars).
+                    - For new sale default to current time using {% now "H:i" %}. -->
+            </div>
         </div>
 
         <!-- Party & Table -->
@@ -154,7 +162,9 @@ document.getElementById('addItemBtn').addEventListener('click', function(){
     updateUI();
 });
 
-// ✅ Show button fetch KOT aggregated items for selected table
+// ---------------------------
+// FETCH KOT ITEMS
+// ---------------------------
 document.getElementById('showTableItemsBtn').addEventListener('click', function() {
     const table_no = document.getElementById('tableno').value;
     if(!table_no) { alert("Enter Table No"); return; }
@@ -162,9 +172,19 @@ document.getElementById('showTableItemsBtn').addEventListener('click', function(
     fetch(`/get_table_items/?table_no=${table_no}`)
         .then(response => response.json())
         .then(data => {
-            if(data.error){ alert(data.error); return; }
-            // ✅ Replace current itemsArray with aggregated KOT items for selected table
-            itemsArray = data.items;
+            if(data.error){ 
+                alert(data.error); 
+                return; 
+            }
+
+            // Ensure numbers are really numbers
+            itemsArray = data.items.map(it => ({
+                name: it.name,
+                qty: Number(it.qty),
+                rate: Number(it.rate),
+                amt: Number(it.amt)
+            }));
+
             updateUI();
         })
         .catch(err => console.error(err));
@@ -175,20 +195,31 @@ function updateUI(){
     const tbody = document.getElementById('addedItemsTableBody');
     tbody.innerHTML = "";
     let total = 0;
+
     itemsArray.forEach((it, i)=>{
-        total += it.amt;
-        tbody.innerHTML += `<tr>
-            <td>${it.name}</td><td>${it.rate}</td><td>${it.qty}</td><td>${it.amt.toFixed(2)}</td>
-            <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteItem(${i})">X</button></td>
-        </tr>`;
+        const amt = parseFloat(it.amt) || 0;
+        total += amt;
+
+        tbody.innerHTML += `
+            <tr>
+                <td>${it.name}</td>
+                <td>${it.rate}</td>
+                <td>${it.qty}</td>
+                <td>${amt.toFixed(2)}</td>
+                <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteItem(${i})">X</button></td>
+            </tr>`;
     });
+
     document.getElementById('itemsJson').value = JSON.stringify(itemsArray);
     document.getElementById('billamt').value = total.toFixed(2);
     updateNet();
 }
 
 // Delete item from table
-function deleteItem(i){ itemsArray.splice(i,1); updateUI(); }
+function deleteItem(i){ 
+    itemsArray.splice(i,1); 
+    updateUI(); 
+}
 
 // Calculate net amount after discount and adjustment
 function updateNet(){
@@ -203,5 +234,6 @@ function updateNet(){
 
 document.getElementById('discountper').addEventListener('input', updateNet);
 document.getElementById('adjustment').addEventListener('input', updateNet);
+
 </script>
 {% endblock %}
