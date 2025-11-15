@@ -152,3 +152,61 @@ body {
     font-size: 0.9rem;
     box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.1);
 }
+
+/* Hide spinner (arrows) for ALL number inputs */
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type=number] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+/* =======================
+   Auth Pages Styling 
+   (Admin Login / Delete Old Records)
+======================= */
+
+/* Light grey background area */
+.auth-bg {
+    min-height: 70vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #f5f6fa;
+    padding-top: 20px;
+    padding-bottom: 20px;
+}
+
+/* Card styling */
+.auth-card {
+    border-radius: 12px !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    background: #fff;
+}
+
+/* Title styling */
+.auth-title {
+    color: #0b3d91;
+    font-weight: 600;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+/* Ensures card stays max 540px wide */
+.auth-container {
+    max-width: 540px;
+    margin-left: auto;
+    margin-right: auto;
+}
+/* Center Admin Login Card */
+.admin-login-wrapper {
+    display: flex;
+    justify-content: center;   /* center horizontally */
+    align-items: flex-start;   /* top alignment (same as your screenshot 2) */
+    width: 100%;
+    margin-top: 40px;          /* keeps spacing below navbar */
+}
